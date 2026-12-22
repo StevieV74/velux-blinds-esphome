@@ -114,6 +114,13 @@ Never publish your system key, also not in a log or an issue.
 
 For pairing problems, see the [troubleshooting page of Home IO Control](https://github.com/laberning/home_io_control/blob/main/docs/troubleshooting.md).
 
+## Based on and related projects
+
+- [Home IO Control](https://github.com/laberning/home_io_control) by Lars Berning: the ESPHome component that this config uses. You need it, ESPHome downloads it by itself
+- [Page about the Velux DSL solar blackout blind](https://github.com/laberning/home_io_control/blob/main/docs/devices/velux-dsl.md): pairing and settings for this type of blind
+- [Page about linked remotes](https://github.com/laberning/home_io_control/blob/main/docs/configuration/remotes.md): how the board listens to your Velux remote
+- [iown-homecontrol](https://github.com/Velocet/iown-homecontrol) by Velocet: open documentation of the io-homecontrol protocol
+
 ## Photos
 
 <!-- Add photos to the images folder (see images/README.md), then remove the comment marks:
