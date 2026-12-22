@@ -4,6 +4,10 @@ Control solar-powered Velux blackout blinds from Home Assistant, without a Velux
 
 The hard part, the io-homecontrol radio protocol, is done by [Home IO Control](https://github.com/laberning/home_io_control) by Lars Berning. This repository is a worked example on top of it: two blinds that share one older Velux remote, a combined screen, and what I learned along the way.
 
+<img src="images/heltec-display.jpg" width="560" alt="The Heltec board with the blinds fully open on its screen, in Dutch">
+
+*My own board, with Dutch texts. The config here shows English texts, and you can change them.*
+
 ## How it works
 
 ```mermaid
@@ -124,10 +128,9 @@ For pairing problems, see the [troubleshooting page of Home IO Control](https://
 ## Photos
 
 <!-- Add photos to the images folder (see images/README.md), then remove the comment marks:
-![The Heltec board with the position on screen](images/heltec-display.jpg)
 ![The back of the remote](images/remote-back.jpg)
 -->
-Photos will follow.
+A photo of the remote will follow.
 
 ## Support
 
