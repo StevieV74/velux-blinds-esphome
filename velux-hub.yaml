@@ -1,0 +1,184 @@
+# ESPHome: two solar Velux blackout blinds on a Heltec WiFi LoRa 32 V3 (SX1262, 868 MHz)
+# Based on the heltec-v3.yaml starter of Home IO Control, (c) 2026 Lars Berning and
+# contributors, MIT license: https://github.com/laberning/home_io_control
+# Added here: two blinds with a linked remote, and an OLED page with their position.
+# Search for "FILL IN": every line you have to change has that marker.
+#
+# FIRST pair your blinds with the starter config (README, step 3). You need the IDs it prints.
+
+substitutions:
+  node_id: "A1B2C3"          # <<< FILL IN: the 6 hex characters you made up
+  large_blind_id: "111111"   # <<< FILL IN: io_device_id printed after pairing
+  small_blind_id: "222222"   # <<< FILL IN: io_device_id of the second blind
+  remote_id: "333333"        # <<< FILL IN: ID of your Velux remote, from the log
+
+  # Texts on the screen, change them to your own language
+  text_title: "Blackout blinds"
+  text_open: "OPEN"
+  text_closed: "CLOSED"
+  text_unknown: "Unknown"
+  text_opening: "Opening..."
+  text_closing: "Closing..."
+
+esphome:
+  name: velux-hub
+  friendly_name: Velux Hub
+
+esp32:
+  variant: esp32s3
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+
+api:
+  encryption:
+    key: !secret velux_hub_api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+external_components:
+  - source: github://laberning/home_io_control
+
+# Radio pins of the Heltec V3, V3.2 and V3.4. Other boards: see the Home IO Control docs.
+spi:
+  clk_pin: 9
+  mosi_pin: 10
+  miso_pin: 11
+
+home_io_control:
+  cs_pin: 8
+  rst_pin: 12
+  dio1_pin: 14
+  busy_pin: 13
+  radio_type: sx1262
+  tcxo_voltage: 1_8V
+  node_id: ${node_id}
+  system_key: !secret io_system_key
+  # Pairing helpers. You can remove these two lines once everything is paired.
+  discover_and_pair_button: true
+  scan_paired_devices_button: true
+
+cover:
+  - platform: home_io_control
+    id: blind_large
+    name: "Large blind"
+    io_device_id: ${large_blind_id}
+    io_device_type: "vertical_interior_blind"
+    io_subtype: 0
+    low_power: true          # required for solar blinds
+    battery: true
+    linked_remotes:
+      - ${remote_id}
+  # Only one blind? Delete this block, and "id(blind_small)" in the display part below.
+  - platform: home_io_control
+    id: blind_small
+    name: "Small blind"
+    io_device_id: ${small_blind_id}
+    io_device_type: "vertical_interior_blind"
+    io_subtype: 0
+    low_power: true
+    battery: true
+    linked_remotes:
+      - ${remote_id}
+
+# OLED: average position of the blinds. Dimmed, and it shifts a few pixels every 2 minutes
+# against burn-in. A short press on the PRG button switches the screen off or on.
+i2c:
+  sda: 17
+  scl: 18
+  scan: false
+  frequency: 400kHz
+
+power_supply:
+  - id: display_supply
+    pin:
+      number: 36
+      inverted: true
+    enable_on_boot: true
+    enable_time: 100ms
+
+font:
+  - file: "gfonts://Roboto"
+    id: font_title
+    size: 14
+  - file: "gfonts://Roboto"
+    id: font_text
+    size: 12
+  - file: "gfonts://Roboto"
+    id: font_big
+    size: 22
+
+globals:
+  - id: display_shift
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: display_on
+    type: bool
+    restore_value: no
+    initial_value: 'true'
+
+interval:
+  - interval: 2min
+    then:
+      - lambda: 'id(display_shift) = (id(display_shift) + 1) % 4;'
+
+binary_sensor:
+  - platform: gpio
+    id: prg_button
+    internal: true
+    pin:
+      number: 0
+      mode: INPUT_PULLUP
+      inverted: true
+      ignore_strapping_warning: true
+    on_press:
+      - lambda: |-
+          id(display_on) = !id(display_on);
+          if (id(display_on)) id(status_display).turn_on();
+          else id(status_display).turn_off();
+
+display:
+  - platform: ssd1306_i2c
+    id: status_display
+    model: "SSD1306 128x64"
+    address: 0x3C
+    reset_pin: 21
+    contrast: 60%
+    update_interval: 1s
+    lambda: |-
+      cover::Cover *blinds[] = {id(blind_large), id(blind_small)};
+
+      const int dx = (id(display_shift) % 2) * 2;
+      const int dy = id(display_shift) / 2;
+      float sum = 0.0f;
+      int known = 0;
+      bool opening = false, closing = false;
+      for (auto *b : blinds) {
+        if (!std::isnan(b->position) && b->position >= 0.0f && b->position <= 1.0f) {
+          sum += b->position;
+          known++;
+        }
+        if (b->current_operation == cover::COVER_OPERATION_OPENING) opening = true;
+        if (b->current_operation == cover::COVER_OPERATION_CLOSING) closing = true;
+      }
+
+      it.printf(dx, dy, id(font_title), "${text_title}");
+      if (known == 0) {
+        it.printf(dx, 18 + dy, id(font_big), "${text_unknown}");
+        return;
+      }
+      const int pct = (int) roundf(sum / known * 100.0f);
+      if (pct >= 100) it.printf(dx, 18 + dy, id(font_big), "${text_open}");
+      else if (pct <= 0) it.printf(dx, 18 + dy, id(font_big), "${text_closed}");
+      else it.printf(dx, 18 + dy, id(font_big), "%d%%", pct);
+      if (opening) it.printf(dx, 48 + dy, id(font_text), "${text_opening}");
+      else if (closing) it.printf(dx, 48 + dy, id(font_text), "${text_closing}");

@@ -1,0 +1,9 @@
+# Home Assistant package: both blinds as one entity, next to the separate ones.
+# Copy to /config/packages/velux_group.yaml
+cover:
+  - platform: group
+    name: Velux blinds
+    unique_id: velux_blinds_group
+    entities:
+      - cover.velux_hub_large_blind   # <<< FILL IN: check the entity ID in Home Assistant
+      - cover.velux_hub_small_blind   # <<< FILL IN: check the entity ID in Home Assistant
