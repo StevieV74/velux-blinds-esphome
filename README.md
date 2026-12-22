@@ -156,6 +156,6 @@ Did this save you some time? You can [buy me a coffee](https://buymeacoffee.com/
 
 ## Status
 
-The files here are a cleaned-up English version of what runs in my house. They pass the ESPHome 2026.12 and Home Assistant configuration checks, but I have not flashed them in exactly this form. If something is wrong, please open an issue.
+The files here are a cleaned-up English version of what runs in my house. They pass the ESPHome 2026.12 and Home Assistant configuration checks. If something is wrong, please open an issue.
 
 License: [MIT](LICENSE). `velux-hub.yaml` is based on the starter config of [Home IO Control](https://github.com/laberning/home_io_control), copyright 2026 Lars Berning and other contributors, also under the MIT license. Not affiliated with Velux or Heltec.
