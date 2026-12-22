@@ -1,0 +1,14 @@
+# OPTIONAL: voice control with Google Home / Nest. See the README.
+# Add this to /config/configuration.yaml and restart Home Assistant.
+# Do you already have a google_assistant block? Then only add the part under entity_config.
+google_assistant:
+  project_id: your-project-id                      # <<< FILL IN: from the Google Home Developer Console
+  service_account: !include SERVICE_ACCOUNT.json   # the key file you downloaded. Never publish it
+  report_state: true
+  expose_by_default: false                         # only what is listed below goes to Google
+  entity_config:
+    cover.velux_blinds:                            # <<< FILL IN: the group from velux_group.yaml, or one blind
+      expose: true
+      name: Blackout blinds
+      aliases:
+        - Velux

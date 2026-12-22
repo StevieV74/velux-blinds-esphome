@@ -1,6 +1,6 @@
 # Solar Velux blinds in Home Assistant with a Heltec LoRa board
 
-Control solar-powered Velux blackout blinds from Home Assistant, without a Velux gateway and without the cloud. A small OLED screen shows their position. Your Velux remote keeps working.
+Control solar-powered Velux blackout blinds from Home Assistant, without a Velux gateway and without the cloud. A small OLED screen shows their position. Your Velux remote keeps working. Optional: control them by voice with a [Google Nest](#7-optional-voice-control-with-google-nest).
 
 The hard part, the io-homecontrol radio protocol, is done by [Home IO Control](https://github.com/laberning/home_io_control) by Lars Berning. This repository is a worked example on top of it: two blinds that share one older Velux remote, a combined screen, and what I learned along the way.
 
@@ -95,6 +95,22 @@ homeassistant:
   packages: !include_dir_named packages
 ```
 
+### 7. Optional: voice control with Google Nest
+
+I also control the blinds from any Nest in the house, with the free Google Assistant integration of Home Assistant:
+
+| English | Dutch |
+| --- | --- |
+| Close the blackout blinds | Doe de verduistering dicht |
+| Open the Velux | Open de Velux |
+| Set the blackout blinds to 50 percent | Zet de verduistering op 50 procent |
+
+1. Link Home Assistant to Google. You do that once for all your devices. I described the steps in [VOICE-CONTROL.md](https://github.com/StevieV74/projector-lift-homeassistant/blob/main/VOICE-CONTROL.md) of my projector project.
+2. Add the blinds as in [`google_assistant.example.yaml`](google_assistant.example.yaml). Use the group, so that both blinds move together. The name you give here is the name you say.
+3. Restart Home Assistant and say "Hey Google, sync my devices".
+
+You need no Nest in the bedroom itself: because you say the name, it works from any room.
+
 ## What you have to fill in
 
 Search the files for `FILL IN`.
@@ -107,6 +123,7 @@ Search the files for `FILL IN`.
 | `velux-hub.yaml` | `remote_id`: from the log |
 | `velux-hub.yaml`, optional | Texts on the screen |
 | `velux_group.yaml` | Entity IDs of your blinds |
+| `google_assistant.example.yaml`, optional | Your Google project ID, and the entity ID and name of the blinds |
 
 Never publish your system key, also not in a log or an issue.
 
@@ -123,6 +140,7 @@ For pairing problems, see the [troubleshooting page of Home IO Control](https://
 - [Home IO Control](https://github.com/laberning/home_io_control) by Lars Berning: the ESPHome component that this config uses. You need it, ESPHome downloads it by itself
 - [Page about the Velux DSL solar blackout blind](https://github.com/laberning/home_io_control/blob/main/docs/devices/velux-dsl.md): pairing and settings for this type of blind
 - [Page about linked remotes](https://github.com/laberning/home_io_control/blob/main/docs/configuration/remotes.md): how the board listens to your Velux remote
+- [Google Assistant integration for Home Assistant](https://www.home-assistant.io/integrations/google_assistant/): the voice control
 - [iown-homecontrol](https://github.com/Velocet/iown-homecontrol) by Velocet: open documentation of the io-homecontrol protocol
 
 ## Photos
